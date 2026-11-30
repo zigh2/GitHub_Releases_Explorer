@@ -15,3 +15,6 @@ One-time setup: **Settings → Actions → General → Workflow permissions → 
 يفكّه الـ Action بأمان، ويجري بناء تحقق (فحص + اختبارات)، فإن نجح استبدل ملفات المشروع (عدا `.git` و`.github` و`incoming`)،
 ثم يحذف الـ zip ويُنشئ commit ووسم `v<VERSION>` وينشر إصدار ويندوز. غيّر ملف `VERSION` في كل أرشيف.
 إعداد لمرة واحدة: **Settings ← Actions ← General ← Workflow permissions ← Read and write**.
+
+**Note / ملاحظة:** the archive can never replace `.github/` (a workflow may not rewrite workflows). Changes to workflow files must be uploaded to the repository by hand.
+لا يستطيع الأرشيف استبدال مجلد `.github`؛ أي تعديل على ملفات الـ workflows يُرفع يدوياً إلى المستودع.
