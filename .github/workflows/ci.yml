@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Required files, placeholders, secrets, changelog and Markdown links
         run: |
           python3 - <<'PY'
@@ -91,7 +91,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         node: ["22", "24"]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
@@ -105,7 +105,7 @@ jobs:
     runs-on: ubuntu-24.04   # pinned: Playwright's browser dependencies are validated on this image
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
