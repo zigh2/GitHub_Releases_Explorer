@@ -8,6 +8,9 @@ The *Incoming update* workflow then:
 3. replaces the project files (never `.git`, `.github`, `incoming`),
 4. deletes the zip, commits, tags `v<VERSION>` and publishes the Windows build as a GitHub Release.
 
+**Other ways to release — دون zip:** when new project files reach `main` with a new `VERSION` (synced with GitHub Zip Sync, a commit, a web upload),
+the *Release on VERSION change* workflow creates the tag `v<VERSION>` and publishes the release. You can also run it by hand from the Actions tab,
+or push a tag `v<VERSION>` to run *Release*. If that version already has a release, nothing happens.
 Bump the `VERSION` file in every archive; an existing tag is never overwritten.
 One-time setup: **Settings → Actions → General → Workflow permissions → Read and write**.
 

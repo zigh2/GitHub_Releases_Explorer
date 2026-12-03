@@ -20,6 +20,9 @@ Share ready-made views with links such as
 
 **Branch protection (optional)** - require the *CI* checks on `main`.
 
+**Releasing automatically** - when files reach `main` with a new `VERSION`, *Release on VERSION change* tags `v<VERSION>` and publishes the release. To release the
+version already in `VERSION` by hand: Actions → *Release on VERSION change* → *Run workflow* (nothing happens if that version is already released).
+
 **Releasing manually** - Actions → *Release* → *Run workflow*: type the tag (`3.1.2` or `v3.1.2` both work). If the tag does not exist yet,
 tick *create_tag* to create it from the selected branch. `VERSION` must equal the tag, otherwise the run stops with an explanation.
 

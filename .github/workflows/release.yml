@@ -33,6 +33,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -90,6 +91,31 @@ jobs:
           ls -l "$asset"
           echo "ASSET=$asset" >> "$GITHUB_ENV"
 
+      - name: Release notes (CHANGELOG section + SHA-256)
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            awk -v v="$version" '
+              BEGIN { gsub(/\./, "\\.", v); pat = "^## \\[?" v "\\]?([ ]|$)" }
+              $0 ~ pat { on = 1; next }
+              on && /^## / { exit }
+              on { print }
+            ' CHANGELOG.md | sed '/./,$!d' || true
+          } > "$notes"
+          if [ -s "$notes" ]; then
+            echo "HAS_NOTES=true" >> "$GITHUB_ENV"
+            echo "" >> "$notes"
+            echo "**SHA-256** of \`$ASSET\`: \`$(cut -d' ' -f1 "$ASSET.sha256")\`" >> "$notes"
+          else
+            echo "::notice title=No changelog section::CHANGELOG.md has no section for ${version}; GitHub generates the notes instead."
+            echo "HAS_NOTES=false" >> "$GITHUB_ENV"
+          fi
+          echo "NOTES_FILE=$notes" >> "$GITHUB_ENV"
+
       - name: Publish GitHub Release
         env:
           TAG: ${{ steps.tag.outputs.tag }}
@@ -97,6 +123,8 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
+          elif [ "$HAS_NOTES" = "true" ]; then
+            gh release create "$TAG" "$ASSET" "$ASSET.sha256" --title "GitHub Releases Explorer $TAG" --notes-file "$NOTES_FILE" --verify-tag
           else
             gh release create "$TAG" "$ASSET" "$ASSET.sha256" --title "GitHub Releases Explorer $TAG" --generate-notes --verify-tag
           fi

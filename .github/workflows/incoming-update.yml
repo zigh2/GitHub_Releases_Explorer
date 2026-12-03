@@ -22,6 +22,7 @@ jobs:
   update:
     name: Verify archive and update project
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       tag: ${{ steps.commit.outputs.tag }}
     steps:

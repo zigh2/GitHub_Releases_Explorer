@@ -2,6 +2,25 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/) · versioning: [SemVer](https://semver.org/).
 
+## [3.1.5] - 2026-12-02
+
+Maintenance release: release process, CI and documentation. The app itself is unchanged.
+
+### Added
+- **A release now starts on its own when new project files reach `main` with a new `VERSION`** (synced with GitHub Zip Sync, a normal
+  commit or a web upload). The new *Release on VERSION change* workflow creates the tag `v<VERSION>` from that commit through the API and
+  hands over to *Release*. Before, only a tag or a zip dropped into `incoming/` produced a release, so a synced project never did.
+- *Release on VERSION change* can be run by hand from the Actions tab: it releases the version found in `VERSION`.
+- Release notes are the section of this changelog for the version, followed by the SHA-256 of the file (the `.sha256` asset is still attached).
+  GitHub generates them only when the changelog has no section for the version.
+- Repository hygiene check in CI: required files, a valid `VERSION` with a changelog section, no tracked keystore, no placeholder owner and
+  working relative links in the Markdown files.
+- A test that guards the new workflow.
+
+### Changed
+- Every job now has a timeout.
+- `incoming/README.md`, `docs/PUBLISHING.md` and the README describe the three ways to release.
+
 ## [3.1.4] - 2026-11-17
 
 ### Fixed

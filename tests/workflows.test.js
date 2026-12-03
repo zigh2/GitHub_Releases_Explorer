@@ -88,6 +88,16 @@ test("incoming-update creates its tag through the API (clear error) and never pu
   assert.match(text, /create_tag enabled/);
 });
 
+test("release-on-version tags through the API, never with git push, and hands over to the release workflow", () => {
+  if (!present) return;
+  const text = read("release-on-version.yml");
+  assert.match(text, /paths:\s*\n\s*- VERSION/, "it must only react to VERSION changes");
+  assert.match(text, /git\/refs/);
+  assert.ok(!/git push origin "v/.test(text), "tags must not be pushed with git push (rejections carry no reason)");
+  assert.match(text, /uses: \.\/\.github\/workflows\/release\.yml/);
+  assert.match(text, /already exists - nothing to do/, "an existing release must not be released again");
+});
+
 test("package.json test script does not rely on shell globs", () => {
   assert.ok(!/\*/.test(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).scripts.test));
 });

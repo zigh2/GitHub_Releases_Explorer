@@ -90,6 +90,9 @@ Put **one** project `.zip` into [`incoming/`](incoming/README.md) and push: the 
 verifies it (tests + build check), replaces the project files, tags `v<VERSION>` and publishes a release.
 One-time setup is in [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
+When new project files reach `main` with a new `VERSION` by any other way (for example synced with GitHub Zip Sync), the
+*Release on VERSION change* workflow tags `v<VERSION>` and publishes the release by itself.
+
 ## Develop
 
 ```bash

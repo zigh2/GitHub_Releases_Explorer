@@ -1,0 +1,75 @@
+name: Release on VERSION change
+
+# New project files reached main with a new VERSION (synced with GitHub Zip Sync, a normal commit, a web upload...):
+# create the tag v<VERSION> from that commit and hand over to the "Release" workflow. Nothing happens when that version
+# already has a release. Run it by hand from the Actions tab to release the version found in VERSION.
+# (Dropping a zip into incoming/ is still handled by "Incoming update", and pushing a tag by hand still runs "Release".)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-on-version
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Create the tag for VERSION
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Read VERSION and create the tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+){1,3}([-+][0-9A-Za-z.]+)?$'; then
+            echo "::error::VERSION file contains '$version' - expected something like 1.2.3"
+            exit 1
+          fi
+          tag="v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release ${tag} already exists - nothing to do. Bump VERSION to publish a new one."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "Tag ${tag} exists but has no release yet - publishing it."
+            echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Create the tag through the API: unlike `git push`, it explains why a tag is refused (rulesets, permissions...).
+          for attempt in 1 2 3; do
+            if response="$(gh api "repos/${GH_REPO}/git/refs" -f "ref=refs/tags/${tag}" -f "sha=${GITHUB_SHA}" 2>&1)"; then
+              echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+              echo "Created tag ${tag} at ${GITHUB_SHA}"
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed: ${response}"
+            sleep $((attempt * 3))
+          done
+          echo "::error title=Could not create tag ${tag}::${response//$'\n'/ } -- Fix the cause above, then run Actions > Release with tag ${version} and create_tag enabled."
+          exit 1
+
+  release:
+    name: Publish release
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}

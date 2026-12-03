@@ -43,6 +43,7 @@ GitHub يعرض الإصدارات مستودعاً بمستودع. هذه ال�
 
 ## التحديث عبر `incoming/`
 ضع **ملف zip واحداً** للمشروع في `incoming/` وادفعه؛ يتحقق الـ Action ثم يستبدل الملفات وينشئ وسم `v<VERSION>` وإصداراً.
+وإذا وصلت ملفات المشروع إلى `main` بأي طريقة أخرى مع `VERSION` جديد (مثلاً بمزامنة GitHub Zip Sync) فإن workflow *Release on VERSION change* يُنشئ الوسم ويُصدر الإصدار تلقائياً.
 إعدادات المستودع لمرة واحدة: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## الترخيص
